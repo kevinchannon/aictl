@@ -1,0 +1,8 @@
+# Allow only what the end-to-end test image needs.
+*
+!.python-version
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+**/__pycache__

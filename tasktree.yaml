@@ -1,0 +1,27 @@
+# Task Tree Recipe
+# Run `tt --docs` for documentation, and `tt --schema` for the recipe schema
+
+runners:
+  e2e:
+    type: containerised
+    engine: docker
+    dockerfile: tests/e2e/Dockerfile
+    context: .
+    args:
+      # Lets the container read the mounted project on SELinux hosts, without
+      # relabelling the files. It has no effect elsewhere.
+      run: ["--security-opt", "label=disable"]
+
+tasks:
+  test-e2e:
+    desc: Run the end-to-end tests in the BATS container
+    runner: e2e
+    inputs:
+      - src/**/*.py          # Not src/**, which would include __pycache__
+      - tests/e2e/**
+      - pyproject.toml
+      - uv.lock
+      - README.md            # Part of the package metadata
+      - .python-version
+      - .dockerignore
+    cmd: bats tests/e2e
