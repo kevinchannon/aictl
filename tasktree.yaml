@@ -19,6 +19,7 @@ tasks:
       - src/**/*.py          # Not src/**, which would include __pycache__
       - pyproject.toml
       - README.md            # Part of the package metadata
+      - LICENSE              # Included in the wheel
     outputs: [dist/aictl-*.whl]
     # --clear removes wheels of older versions, so there is only ever one.
     cmd: uv build --wheel --clear
