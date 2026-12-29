@@ -1,8 +1,4 @@
-# Allow only what the end-to-end test image needs.
+# Allow only what the end-to-end test image needs. The tests install the built
+# wheel from the mounted project, so it is not part of the image.
 *
 !.python-version
-!pyproject.toml
-!uv.lock
-!README.md
-!src
-**/__pycache__

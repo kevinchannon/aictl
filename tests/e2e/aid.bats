@@ -1,8 +1,14 @@
 bats_require_minimum_version 1.5.0
 
+setup_file() {
+    load helpers
+    install_wheel "$BATS_FILE_TMPDIR"
+}
+
 setup() {
     bats_load_library bats-support
     bats_load_library bats-assert
+    load helpers
 
     AID_LOG="$BATS_TEST_TMPDIR/aid.log"
     # Close fd 3, or bats would wait for the daemon if a test left it running.
@@ -26,13 +32,10 @@ wait_for_output() {
 }
 
 @test "aid prints its version and keeps running" {
-    local version
-    version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$BATS_TEST_DIRNAME/../../pyproject.toml")
-
     wait_for_output
 
     run cat "$AID_LOG"
-    assert_output "aid $version"
+    assert_output "aid $(project_version)"
     sleep 0.5
     run kill -0 "$AID_PID"
     assert_success

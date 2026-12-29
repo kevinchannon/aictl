@@ -13,15 +13,23 @@ runners:
       run: ["--security-opt", "label=disable"]
 
 tasks:
-  test-e2e:
-    desc: Run the end-to-end tests in the BATS container
-    runner: e2e
+  build:
+    desc: Build the wheel, which contains both aid and aictl
     inputs:
       - src/**/*.py          # Not src/**, which would include __pycache__
-      - tests/e2e/**
       - pyproject.toml
-      - uv.lock
       - README.md            # Part of the package metadata
+    outputs: [dist/aictl-*.whl]
+    # --clear removes wheels of older versions, so there is only ever one.
+    cmd: uv build --wheel --clear
+
+  test-e2e:
+    desc: Install the wheel in the BATS container and run the end-to-end tests
+    deps: [build]
+    runner: e2e
+    inputs:
+      - tests/e2e/**
+      - pyproject.toml       # The tests read the expected version from it
       - .python-version
       - .dockerignore
     cmd: bats tests/e2e
